@@ -94,6 +94,15 @@
       (should config)
       (should (eq (map-elt config :identifier) 'claude-code)))))
 
+(ert-deftest agent-shell-bookmark-test-find-config-maker-function ()
+  "Find config realizes maker functions before matching."
+  (let ((agent-shell-agent-configs
+         (list (lambda () '((:identifier . claude-code)
+                            (:buffer-name . "Claude"))))))
+    (let ((config (agent-shell-bookmark--find-config 'claude-code)))
+      (should config)
+      (should (eq (map-elt config :identifier) 'claude-code)))))
+
 (ert-deftest agent-shell-bookmark-test-find-config-no-match ()
   "Find config returns nil when no matching config exists."
   (let ((agent-shell-agent-configs
