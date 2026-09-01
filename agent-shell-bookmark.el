@@ -74,9 +74,16 @@
 (defun agent-shell-bookmark--find-config (agent-identifier)
   "Find the agent config matching AGENT-IDENTIFIER in `agent-shell-agent-configs'."
   (and agent-identifier
-       (seq-find (lambda (config)
-                   (eq (map-elt config :identifier) agent-identifier))
-                 agent-shell-agent-configs)))
+       (let ((configs (if (functionp agent-shell-agent-configs)
+                          (funcall agent-shell-agent-configs)
+                        agent-shell-agent-configs)))
+         (seq-find (lambda (config)
+                     (eq (map-elt config :identifier) agent-identifier))
+                   (mapcar (lambda (config)
+                             (if (functionp config)
+                                 (funcall config)
+                               config))
+                           configs)))))
 
 (defun agent-shell-bookmark-handler (bmk)
   "Handle jumping to an `agent-shell' bookmark BMK.

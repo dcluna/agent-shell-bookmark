@@ -106,6 +106,16 @@
          `(((:identifier . claude-code) (:buffer-name . "Claude")))))
     (should (null (agent-shell-bookmark--find-config nil)))))
 
+(ert-deftest agent-shell-bookmark-test-find-config-maker-functions ()
+  "Find config resolves dynamic config lists and maker functions."
+  (let ((agent-shell-agent-configs
+         (lambda ()
+           (list (lambda ()
+                   '((:identifier . claude-code) (:buffer-name . "Claude")))))))
+    (let ((config (agent-shell-bookmark--find-config 'claude-code)))
+      (should config)
+      (should (eq (map-elt config :identifier) 'claude-code)))))
+
 ;;; --- bookmark handler dispatch ---
 
 (ert-deftest agent-shell-bookmark-test-handler-switches-to-live-buffer ()

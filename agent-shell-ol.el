@@ -53,9 +53,9 @@
 Split on the first two occurrences of \"::\".  Return a plist
 \(:project-dir PROJECT-DIR :session-id SESSION-ID :agent-id AGENT-ID),
 or nil if fewer than two \"::\" separators are found."
-  (when-let ((pos1 (string-search "::" path)))
+  (when-let* ((pos1 (string-search "::" path)))
     (let ((rest (substring path (+ pos1 2))))
-      (when-let ((pos2 (string-search "::" rest)))
+      (when-let* ((pos2 (string-search "::" rest)))
         (list :project-dir (substring path 0 pos1)
               :session-id (substring rest 0 pos2)
               :agent-id (substring rest (+ pos2 2)))))))
@@ -80,10 +80,17 @@ Return the buffer or nil."
 AGENT-ID is a string; configs store identifiers as symbols."
   (and agent-id
        (not (string-empty-p agent-id))
-       (let ((sym (intern agent-id)))
+       (let ((sym (intern agent-id))
+             (configs (if (functionp agent-shell-agent-configs)
+                          (funcall agent-shell-agent-configs)
+                        agent-shell-agent-configs)))
          (seq-find (lambda (config)
                      (eq (map-elt config :identifier) sym))
-                   agent-shell-agent-configs))))
+                   (mapcar (lambda (config)
+                             (if (functionp config)
+                                 (funcall config)
+                               config))
+                           configs)))))
 
 ;;; Store link
 
@@ -121,14 +128,14 @@ Return the link string on success, nil otherwise."
 If a buffer with the stored session ID is live, switch to it.
 If the session ID is non-empty but no buffer exists, resume the
 session.  If the session ID is empty, offer to spawn a new one."
-  (if-let ((parsed (agent-shell-ol--parse-path path)))
+  (if-let* ((parsed (agent-shell-ol--parse-path path)))
       (let ((project-dir (plist-get parsed :project-dir))
             (session-id (plist-get parsed :session-id))
             (agent-id (plist-get parsed :agent-id)))
         (cond
          ;; Find existing buffer by session ID.
          ((and (not (string-empty-p session-id))
-               (when-let ((buf (agent-shell-ol--find-buffer-by-session-id
+               (when-let* ((buf (agent-shell-ol--find-buffer-by-session-id
                                 session-id)))
                  (pop-to-buffer buf)
                  t)))

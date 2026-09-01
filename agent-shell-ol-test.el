@@ -130,6 +130,16 @@
       (should start-called)
       (should (equal (plist-get captured-config :identifier) 'claude-code)))))
 
+(ert-deftest agent-shell-ol-test-find-config-maker-functions ()
+  "Find config resolves dynamic config lists and maker functions."
+  (let ((agent-shell-agent-configs
+         (lambda ()
+           (list (lambda ()
+                   '(:identifier claude-code :name "Claude"))))))
+    (let ((config (agent-shell-ol--find-config "claude-code")))
+      (should config)
+      (should (eq (plist-get config :identifier) 'claude-code)))))
+
 (ert-deftest agent-shell-ol-test-follow-spawn-fresh-accept ()
   "Follow spawns a new agent when session-id is empty and user accepts."
   (let ((start-called nil)
